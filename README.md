@@ -4,6 +4,8 @@
 
 **Video demonstration (YouTube):** https://youtu.be/oSbTK_vTfAA
 
+**GitHub repository:** https://github.com/mohdirfas920/PDE4431-CW2-Manipulator
+
 ---
 
 ## 1. Overview
