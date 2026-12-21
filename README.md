@@ -18,7 +18,7 @@ The program includes:
 - **Inverse kinematics**: a geometric solution with **redundancy resolution**, because the arm has 5 joints but only 4 task constraints.
 - **A full animated pick-and-place sequence** in 3D: all three blocks are moved from the floor to the shelves.
 - **Front-panel buttons** for Home, Floor and Shelves 1–3, as required by the brief, plus sliders for manual forward kinematics.
-- **Independent study** beyond the lectures: quintic (5th-order) trajectories, straight-line Cartesian approach moves, a numerical Jacobian with a manipulability index, a workspace plot and joint trajectory plots.
+- **Advanced features**: quintic (5th-order) trajectories, straight-line Cartesian approach moves, a numerical Jacobian with a manipulability index, a workspace plot and joint trajectory plots.
 - **A test script** that proves the kinematics are correct by checking every inverse kinematics answer with forward kinematics.
 
 ### How the brief's requirements are met
@@ -33,8 +33,7 @@ The program includes:
 | Sensible link lengths, coordinate system and origin | See Section 2 |
 | Minimum: 4 buttons showing the robot reaching the floor and each shelf | Floor, Shelf 1, Shelf 2 and Shelf 3 buttons, each solved with inverse kinematics |
 | Higher marks: animated trajectories and links and joints moving in 3D | Full animated pick-and-place in 3D, with DH frames, sliders and joint plots |
-| Advanced features (inverse kinematics, extra links) | Geometric inverse kinematics with redundancy resolution; a fifth (wrist) joint |
-| Independent study not taught in class | Quintic trajectories, Cartesian straight-line moves, Jacobian and manipulability, workspace plot |
+| Advanced features | Geometric inverse kinematics with redundancy resolution, a fifth (wrist) joint, quintic trajectories, Cartesian straight-line moves, Jacobian and manipulability, workspace plot |
 
 ---
 
@@ -124,7 +123,7 @@ The last column of `⁰T₅` gives the tool-tip position (x, y, z). The program 
 
 ## 5. Inverse kinematics
 
-Inverse kinematics finds the joint values that place the tool tip at a target point **(x, y, z) with the tool pointing straight down**. The solution is geometric and follows the method from the lecture.
+Inverse kinematics finds the joint values that place the tool tip at a target point **(x, y, z) with the tool pointing straight down**. The solution is geometric: the problem is split into the waist rotation and a two-link problem in the arm's vertical plane.
 
 1. **Waist angle:** seen from above, the arm must face the target, so `q1 = atan2(y, x)`.
 2. **Horizontal distance:** `r = √(x² + y²)`.
@@ -139,7 +138,7 @@ Inverse kinematics finds the joint values that place the tool tip at a target po
 
 ### 5.1 Redundancy resolution
 
-The robot has **5 joints but only 4 task constraints** (x, y, z and the tool pointing down), so it is **redundant**: there are infinitely many valid solutions. The program resolves this the way described in the lecture, by choosing the solution **closest to the current pose**:
+The robot has **5 joints but only 4 task constraints** (x, y, z and the tool pointing down), so it is **redundant**: there are infinitely many valid solutions. The program resolves this by choosing the solution **closest to the current pose**:
 
 - It tries 161 forearm lengths between 0.20 and 0.60 m, and both elbow branches (up and down) for each.
 - Any solution that breaks a joint limit is rejected.
@@ -189,18 +188,13 @@ For each block (1, 2, 3), the planner creates these moves:
 5. Straight-line move down onto the shelf (1.0 s), then release (0.5 s).
 6. Straight-line move up 12 cm (1.0 s).
 
-After the third block, the robot returns to its home pose. The whole task takes about 31.5 seconds. The approach point 12 cm above each target means the block is always lowered and lifted vertically, which avoids hitting the shelf edge.
+After the third block, the robot returns to its home pose; the whole task takes about 31.5 seconds. The approach point 12 cm above each target means every block is lowered and lifted vertically, which avoids hitting the shelf edge.
 
-### 6.3 Two kinds of motion
-
-- **Joint-space moves** (for the long transfers): every joint moves from its start value to its end value at the same time.
-- **Cartesian straight-line moves** (for approach and retreat): the tool tip moves along a straight line, and inverse kinematics is solved at every time step (every 0.04 s), using the previous answer as the starting point so the motion stays continuous.
-
-Both kinds of motion use **quintic time scaling** (Section 7.1).
+In a **joint-space move**, all joints move from their start to their end values together. In a **straight-line move**, inverse kinematics is solved every 0.04 s along the line, starting from the previous answer so the motion stays continuous. Both use quintic time scaling (Section 7.1).
 
 ---
 
-## 7. Independent study (not covered in class)
+## 7. Advanced features
 
 ### 7.1 Quintic polynomial trajectories
 
@@ -208,7 +202,7 @@ Every move follows the curve `s(τ) = 10τ³ − 15τ⁴ + 6τ⁵`, where τ goe
 
 ### 7.2 Straight-line Cartesian moves
 
-The approach down to a block and the lift back up follow a vertical straight line, solved with inverse kinematics at every step. This is how real industrial robots approach a part, and it guarantees that the gripper does not swing sideways into the shelf or the block.
+The approach down to a block and the lift back up follow a vertical straight line, as industrial robots do when picking a part. This guarantees that the gripper does not swing sideways into the shelf or the block.
 
 ### 7.3 Jacobian and manipulability
 
@@ -221,10 +215,6 @@ A large value means the arm can move easily in every direction. A value near zer
 ### 7.4 Workspace plot
 
 The **Workspace** button picks 3000 random joint configurations within the joint limits, runs forward kinematics on each, and plots the tool positions as coloured dots. This shows the whole volume the robot can reach and confirms that the floor points and all three shelves are inside it.
-
-### 7.5 Joint trajectory plots
-
-The **Joint Plots** button opens a graph of the position and velocity of every joint over the last motion, which is useful for checking that the motion is smooth and within limits.
 
 ---
 
@@ -271,8 +261,7 @@ Defines the block size (`BLOCK = 0.06`), the approach height (`APPROACH = 0.12`)
 - **`_build_figure()`** draws everything that does not move: the 3D axes, floor, shelves, pick markers, the DH table, the status box, the 10 buttons and the 5 sliders. Each robot link is a separate line: grey base column, dark blue upper arm, orange forearm sleeve, yellow sliding rod and green tool. The sleeve-and-rod drawing makes the prismatic joint visible as a telescope.
 - **`update(q)`** runs every frame. It calls `fk_all(q)`, moves every link and joint marker, draws the DH frames from the columns of each rotation matrix, moves a carried block with the gripper, extends the path trace, and writes the joint values, end-effector position and manipulability into the status box.
 - **Animation:** `play()` starts a timer. `_step()` works out which frame should be showing from the real time that has passed, so the animation keeps its planned speed even on a slow computer. It never skips a grip or release event.
-- **Buttons:** Home, Floor, Shelf 1–3, Run Full Task, Frames (show or hide the DH frames), Workspace, Joint Plots and Reset (stops any motion, puts the blocks back on the floor and returns the robot home).
-- **Sliders:** set each joint directly, which is forward kinematics by hand.
+- **Buttons and sliders:** each button starts the matching motion (see the table in Section 9); the sliders set each joint directly, which is forward kinematics by hand.
 
 ### 8.5 `test_kinematics.py`
 
