@@ -6,7 +6,7 @@ Contains:
   * dh_transform()        - standard Denavit-Hartenberg link transform
   * Manipulator.fk_all()  - forward kinematics (all frames)
   * Manipulator.ik()      - geometric inverse kinematics with redundancy resolution
-  * Manipulator.jacobian()/manipulability() - numerical Jacobian (independent study)
+  * Manipulator.jacobian()/manipulability() - numerical Jacobian and manipulability
 """
 import numpy as np
 
@@ -96,7 +96,7 @@ class Manipulator:
 
         The arm has 5 joints but only 4 task constraints (x, y, z, pitch), so it
         is REDUNDANT: there are infinitely many solutions.  The redundancy is
-        resolved the way it was described in the lecture: pick the solution
+        resolved by picking the solution
         that minimises joint movement from the current pose (seed), searching
         over the prismatic extension d4 and both elbow branches.
 
@@ -151,7 +151,7 @@ class Manipulator:
         return best, True
 
     # ------------------------------------------------------------------
-    # Jacobian & manipulability (independent study - not covered in class)
+    # Jacobian & manipulability
     # ------------------------------------------------------------------
     def jacobian(self, q, h=1e-6):
         """3x5 positional Jacobian by central finite differences."""
